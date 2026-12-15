@@ -4,7 +4,7 @@ package data;
 import java.util.ArrayList;
 import java.util.List;
 
-import models.Product;
+import classes.Product;
 
 public class ProductData {
 
@@ -14,7 +14,7 @@ public class ProductData {
         products = new ArrayList<>();
     }
 
-    // Add a product if its ID does not already exist
+    // Add a product while preventing duplicate IDs
     public boolean addProduct(Product product) {
 
         if (product == null) {
@@ -34,11 +34,15 @@ public class ProductData {
         return new ArrayList<>(products);
     }
 
-    // Search for a product using its ID
-    public Product findProductById(int productId) {
+    // Search product using its ID
+    public Product findProductById(String productId) {
+
+        if (productId == null || productId.trim().isEmpty()) {
+            return null;
+        }
 
         for (Product product : products) {
-            if (product.getProductId() == productId) {
+            if (product.getProductId().equalsIgnoreCase(productId.trim())) {
                 return product;
             }
         }
@@ -47,7 +51,7 @@ public class ProductData {
     }
 
     // Update an existing product
-    public boolean updateProduct(int productId, Product updatedProduct) {
+    public boolean updateProduct(String productId, Product updatedProduct) {
 
         if (updatedProduct == null) {
             return false;
@@ -59,10 +63,13 @@ public class ProductData {
             return false;
         }
 
-        if (updatedProduct.getProductId() != productId) {
-            if (findProductById(updatedProduct.getProductId()) != null) {
-                return false;
-            }
+        String newId = updatedProduct.getProductId();
+
+        // Prevent duplicate IDs when changing the product ID
+        Product duplicate = findProductById(newId);
+
+        if (duplicate != null && duplicate != existingProduct) {
+            return false;
         }
 
         int index = products.indexOf(existingProduct);
@@ -71,8 +78,8 @@ public class ProductData {
         return true;
     }
 
-    // Remove a product using its ID
-    public boolean removeProduct(int productId) {
+    // Remove product using its ID
+    public boolean removeProduct(String productId) {
 
         Product product = findProductById(productId);
 
@@ -87,5 +94,10 @@ public class ProductData {
     // Get total number of products
     public int getProductCount() {
         return products.size();
+    }
+
+    // Check if a product exists
+    public boolean productExists(String productId) {
+        return findProductById(productId) != null;
     }
 }
