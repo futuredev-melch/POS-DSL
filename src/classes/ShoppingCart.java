@@ -22,15 +22,12 @@ public class ShoppingCart {
         private int quantity;
 
         public CartItem(Product product, int quantity) {
-
             if (product == null) {
-                throw new IllegalArgumentException(
-                        "Product cannot be null."
-                );
+                throw new IllegalArgumentException("Product cannot be null.");
             }
 
-            this.product = product;
             setQuantity(quantity);
+            this.product = product;
         }
 
         public Product getProduct() {
@@ -42,16 +39,15 @@ public class ShoppingCart {
         }
 
         public void setQuantity(int quantity) {
-
             if (quantity <= 0) {
                 throw new IllegalArgumentException(
-                        "Quantity must be greater than zero."
+                    "Quantity must be greater than zero."
                 );
             }
 
             if (quantity > product.getStockQuantity()) {
                 throw new IllegalArgumentException(
-                        "Not enough stock available."
+                    "Not enough stock available."
                 );
             }
 
@@ -67,20 +63,18 @@ public class ShoppingCart {
     public void addProduct(Product product, int quantity) {
 
         if (product == null) {
-            throw new IllegalArgumentException(
-                    "Product cannot be null."
-            );
+            throw new IllegalArgumentException("Product cannot be null.");
         }
 
         if (quantity <= 0) {
             throw new IllegalArgumentException(
-                    "Quantity must be greater than zero."
+                "Quantity must be greater than zero."
             );
         }
 
-        String productId = product.getProductId();
+        String id = product.getProductId();
 
-        CartItem existingItem = items.get(productId);
+        CartItem existingItem = items.get(id);
 
         int newQuantity = quantity;
 
@@ -90,12 +84,12 @@ public class ShoppingCart {
 
         if (newQuantity > product.getStockQuantity()) {
             throw new IllegalArgumentException(
-                    "Not enough stock available."
+                "Not enough stock available."
             );
         }
 
         if (existingItem == null) {
-            items.put(productId, new CartItem(product, quantity));
+            items.put(id, new CartItem(product, quantity));
         } else {
             existingItem.setQuantity(newQuantity);
         }
@@ -104,17 +98,17 @@ public class ShoppingCart {
     // Update product quantity
     public void updateQuantity(String productId, int quantity) {
 
-        if (productId == null || productId.trim().isEmpty()) {
-            throw new IllegalArgumentException(
-                    "Product ID is required."
-            );
-        }
-
-        CartItem item = items.get(productId.trim());
+        CartItem item = items.get(productId);
 
         if (item == null) {
             throw new IllegalArgumentException(
-                    "Product is not in the cart."
+                "Product is not in the cart."
+            );
+        }
+
+        if (quantity <= 0) {
+            throw new IllegalArgumentException(
+                "Quantity must be greater than zero."
             );
         }
 
@@ -124,43 +118,30 @@ public class ShoppingCart {
     // Remove product from cart
     public void removeProduct(String productId) {
 
-        if (productId == null || productId.trim().isEmpty()) {
+        if (productId == null || !items.containsKey(productId)) {
             throw new IllegalArgumentException(
-                    "Product ID is required."
+                "Product is not in the cart."
             );
         }
 
-        if (!items.containsKey(productId.trim())) {
-            throw new IllegalArgumentException(
-                    "Product is not in the cart."
-            );
-        }
-
-        items.remove(productId.trim());
+        items.remove(productId);
     }
 
     // Get cart items
     public List<CartItem> getItems() {
-
         return Collections.unmodifiableList(
-                new ArrayList<>(items.values())
+            new ArrayList<>(items.values())
         );
     }
 
     // Calculate subtotal for one product
     public double getProductSubtotal(String productId) {
 
-        if (productId == null || productId.trim().isEmpty()) {
-            throw new IllegalArgumentException(
-                    "Product ID is required."
-            );
-        }
-
-        CartItem item = items.get(productId.trim());
+        CartItem item = items.get(productId);
 
         if (item == null) {
             throw new IllegalArgumentException(
-                    "Product is not in the cart."
+                "Product is not in the cart."
             );
         }
 

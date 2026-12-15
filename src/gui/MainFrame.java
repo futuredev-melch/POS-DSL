@@ -1,103 +1,57 @@
 
-package gui;
+package gui.panels;
 
 import javax.swing.*;
 import java.awt.*;
 
-import classes.ShoppingCart;
-import data.ProductData;
-import gui.panels.POSPanel;
-import logic.ShoppingCartLogic;
-
 public class MainFrame extends JFrame {
 
-        private JTabbedPane tabbedPane;
+    private JTabbedPane tabbedPane;
 
-        private final ProductData productData;
-        private final ShoppingCart shoppingCart;
+    public MainFrame() {
+        setTitle("DSL-POS | Retail Management System");
+        setSize(1200, 750);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setLocationRelativeTo(null);
+        setLayout(new BorderLayout());
 
-        public MainFrame(
-                        ProductData productData,
-                        ShoppingCart shoppingCart) {
+        initializeComponents();
+    }
 
-                ShoppingCartLogic cartLogic = new ShoppingCartLogic(
-                                productData,
-                                shoppingCart);
+    private void initializeComponents() {
 
-                this.productData = productData;
-                this.shoppingCart = shoppingCart;
+        JPanel header = new JPanel(new BorderLayout());
+        header.setBackground(new Color(34, 87, 64));
+        header.setPreferredSize(new Dimension(1200, 65));
 
-                setTitle("DSL-POS | Retail Management System");
-                setSize(1200, 750);
-                setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-                setLocationRelativeTo(null);
-                setLayout(new BorderLayout());
+        JLabel title = new JLabel("  DSL-POS | Retail Management System");
+        title.setForeground(Color.WHITE);
+        title.setFont(new Font("Arial", Font.BOLD, 20));
 
-                initializeComponents();
-        }
+        header.add(title, BorderLayout.WEST);
 
-        private void initializeComponents() {
+        tabbedPane = new JTabbedPane();
 
-                // Application header
-                JPanel header = new JPanel(new BorderLayout());
-                header.setBackground(new Color(34, 87, 64));
-                header.setPreferredSize(new Dimension(1200, 65));
+        tabbedPane.addTab("Dashboard", createPlaceholder("Dashboard"));
+        tabbedPane.addTab("Products", createPlaceholder("Product Management"));
+        tabbedPane.addTab("Inventory", createPlaceholder("Inventory Management"));
+        tabbedPane.addTab("Point of Sale", createPlaceholder("Point of Sale"));
+        tabbedPane.addTab("Sales History", createPlaceholder("Sales History"));
+        tabbedPane.addTab("Reports", createPlaceholder("Reports"));
 
-                JLabel title = new JLabel(
-                                "  DSL-POS | Retail Management System");
+        add(header, BorderLayout.NORTH);
+        add(tabbedPane, BorderLayout.CENTER);
+    }
 
-                title.setForeground(Color.WHITE);
-                title.setFont(new Font("Arial", Font.BOLD, 20));
+    private JPanel createPlaceholder(String moduleName) {
 
-                header.add(title, BorderLayout.WEST);
+        JPanel panel = new JPanel(new GridBagLayout());
 
-                // Application navigation
-                tabbedPane = new JTabbedPane();
+        JLabel label = new JLabel(moduleName + " Module");
+        label.setFont(new Font("Arial", Font.BOLD, 24));
 
-                tabbedPane.addTab(
-                                "Dashboard",
-                                createPlaceholder("Dashboard"));
+        panel.add(label);
 
-                tabbedPane.addTab(
-                                "Products",
-                                createPlaceholder("Product Management"));
-
-                tabbedPane.addTab(
-                                "Inventory",
-                                createPlaceholder("Inventory Management"));
-
-                // Connect actual POS interface
-                ShoppingCartLogic cartLogic = new ShoppingCartLogic(
-                                productData,
-                                shoppingCart);
-
-                tabbedPane.addTab(
-                                "Point of Sale",
-                                new POSPanel(productData, cartLogic));
-
-                tabbedPane.addTab(
-                                "Sales History",
-                                createPlaceholder("Sales History"));
-
-                tabbedPane.addTab(
-                                "Reports",
-                                createPlaceholder("Reports"));
-
-                // Add components to main window
-                add(header, BorderLayout.NORTH);
-                add(tabbedPane, BorderLayout.CENTER);
-        }
-
-        // Temporary panels for unfinished modules
-        private JPanel createPlaceholder(String moduleName) {
-
-                JPanel panel = new JPanel(new GridBagLayout());
-
-                JLabel label = new JLabel(moduleName + " Module");
-                label.setFont(new Font("Arial", Font.BOLD, 24));
-
-                panel.add(label);
-
-                return panel;
-        }
+        return panel;
+    }
 }
