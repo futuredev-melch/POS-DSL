@@ -5,18 +5,22 @@ import classes.Product;
 import classes.ShoppingCart;
 import classes.ShoppingCart.CartItem;
 import data.ProductData;
+import logic.ShoppingCartLogic;
 
 import javax.swing.*;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import javax.swing.table.DefaultTableModel;
+
 import java.awt.*;
 import java.util.List;
+import java.util.Locale;
 import java.util.function.Consumer;
 
 public class POSPanel extends JPanel {
 
     private final ProductData productData;
+    private final ShoppingCartLogic cartLogic;
     private final ShoppingCart shoppingCart;
     private final Consumer<ShoppingCart> checkoutHandler;
 
@@ -32,28 +36,34 @@ public class POSPanel extends JPanel {
     private JLabel subtotalLabel;
     private JLabel itemCountLabel;
 
-    public POSPanel(ProductData productData, ShoppingCart shoppingCart) {
-        this(productData, shoppingCart, null);
-    }
-
+    // Constructor without checkout handler
     public POSPanel(
             ProductData productData,
-            ShoppingCart shoppingCart,
+            ShoppingCartLogic cartLogic) {
+
+        this(productData, cartLogic, null);
+    }
+
+    // Constructor with checkout handler
+    public POSPanel(
+            ProductData productData,
+            ShoppingCartLogic cartLogic,
             Consumer<ShoppingCart> checkoutHandler) {
 
-        if (productData == null || shoppingCart == null) {
+        if (productData == null || cartLogic == null) {
             throw new IllegalArgumentException(
-                    "ProductData and ShoppingCart cannot be null."
-            );
+                    "ProductData and ShoppingCartLogic cannot be null.");
         }
 
         this.productData = productData;
-        this.shoppingCart = shoppingCart;
+        this.cartLogic = cartLogic;
+        this.shoppingCart = cartLogic.getShoppingCart();
         this.checkoutHandler = checkoutHandler;
 
         initializeComponents();
         refreshProductTable();
         refreshCartTable();
+
     }
 
     // Initialize the main POS interface
@@ -62,14 +72,13 @@ public class POSPanel extends JPanel {
         setLayout(new BorderLayout(10, 10));
         setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
 
-        // Main heading
         JLabel heading = new JLabel("POINT OF SALE");
         heading.setFont(new Font("Arial", Font.BOLD, 24));
 
         add(heading, BorderLayout.NORTH);
 
-        // Main content
-        JPanel contentPanel = new JPanel(new GridLayout(2, 1, 10, 10));
+        JPanel contentPanel = new JPanel(
+                new GridLayout(2, 1, 10, 10));
 
         contentPanel.add(createProductPanel());
         contentPanel.add(createCartPanel());
@@ -81,15 +90,17 @@ public class POSPanel extends JPanel {
     private JPanel createProductPanel() {
 
         JPanel panel = new JPanel(new BorderLayout(8, 8));
+
         panel.setBorder(BorderFactory.createTitledBorder(
-                "Available Products"
-        ));
+                "Available Products"));
 
         // Search section
-        JPanel searchPanel = new JPanel(new BorderLayout(5, 5));
+        JPanel searchPanel = new JPanel(
+                new BorderLayout(5, 5));
 
         searchField = new JTextField();
-        searchField.setToolTipText("Search by product ID or name");
+        searchField.setToolTipText(
+                "Search by product ID or name");
 
         searchPanel.add(new JLabel("Search: "), BorderLayout.WEST);
         searchPanel.add(searchField, BorderLayout.CENTER);
@@ -98,9 +109,13 @@ public class POSPanel extends JPanel {
 
         // Product table
         productTableModel = new DefaultTableModel(
-                new String[]{"Product ID", "Product Name", "Price", "Stock"},
-                0
-        ) {
+                new String[] {
+                        "Product ID",
+                        "Product Name",
+                        "Price",
+                        "Stock"
+                },
+                0) {
             @Override
             public boolean isCellEditable(int row, int column) {
                 return false;
@@ -108,19 +123,19 @@ public class POSPanel extends JPanel {
         };
 
         productTable = new JTable(productTableModel);
+
         productTable.setSelectionMode(
-                ListSelectionModel.SINGLE_SELECTION
-        );
+                ListSelectionModel.SINGLE_SELECTION);
 
         productTable.setRowHeight(25);
 
         panel.add(
                 new JScrollPane(productTable),
-                BorderLayout.CENTER
-        );
+                BorderLayout.CENTER);
 
         // Quantity and add button
-        JPanel actionPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        JPanel actionPanel = new JPanel(
+                new FlowLayout(FlowLayout.LEFT));
 
         quantityField = new JTextField("1", 5);
 
@@ -150,8 +165,7 @@ public class POSPanel extends JPanel {
                     public void changedUpdate(DocumentEvent e) {
                         refreshProductTable();
                     }
-                }
-        );
+                });
 
         addButton.addActionListener(e -> addToCart());
 
@@ -164,20 +178,18 @@ public class POSPanel extends JPanel {
         JPanel panel = new JPanel(new BorderLayout(8, 8));
 
         panel.setBorder(BorderFactory.createTitledBorder(
-                "Shopping Cart"
-        ));
+                "Shopping Cart"));
 
         // Cart table
         cartTableModel = new DefaultTableModel(
-                new String[]{
+                new String[] {
                         "Product ID",
                         "Product Name",
                         "Unit Price",
                         "Quantity",
                         "Subtotal"
                 },
-                0
-        ) {
+                0) {
             @Override
             public boolean isCellEditable(int row, int column) {
                 return false;
@@ -185,21 +197,19 @@ public class POSPanel extends JPanel {
         };
 
         cartTable = new JTable(cartTableModel);
+
         cartTable.setSelectionMode(
-                ListSelectionModel.SINGLE_SELECTION
-        );
+                ListSelectionModel.SINGLE_SELECTION);
 
         cartTable.setRowHeight(25);
 
         panel.add(
                 new JScrollPane(cartTable),
-                BorderLayout.CENTER
-        );
+                BorderLayout.CENTER);
 
         // Cart action buttons
         JPanel buttonPanel = new JPanel(
-                new FlowLayout(FlowLayout.LEFT)
-        );
+                new FlowLayout(FlowLayout.LEFT));
 
         JButton updateButton = new JButton("Update Quantity");
         JButton removeButton = new JButton("Remove Item");
@@ -211,36 +221,45 @@ public class POSPanel extends JPanel {
 
         // Cart summary
         JPanel summaryPanel = new JPanel(
-                new BorderLayout(10, 5)
-        );
+                new BorderLayout(10, 5));
 
         JPanel totalsPanel = new JPanel(
-                new GridLayout(2, 1, 3, 3)
-        );
+                new GridLayout(2, 1, 3, 3));
 
         itemCountLabel = new JLabel("Items: 0");
 
         subtotalLabel = new JLabel("Subtotal: ₱0.00");
+
         subtotalLabel.setFont(
-                new Font("Arial", Font.BOLD, 18)
-        );
+                new Font("Arial", Font.BOLD, 18));
 
         totalsPanel.add(itemCountLabel);
         totalsPanel.add(subtotalLabel);
 
         JButton checkoutButton = new JButton("Checkout");
-        checkoutButton.setFont(
-                new Font("Arial", Font.BOLD, 14)
-        );
 
-        summaryPanel.add(totalsPanel, BorderLayout.CENTER);
-        summaryPanel.add(checkoutButton, BorderLayout.EAST);
+        checkoutButton.setFont(
+                new Font("Arial", Font.BOLD, 14));
+
+        summaryPanel.add(
+                totalsPanel,
+                BorderLayout.CENTER);
+
+        summaryPanel.add(
+                checkoutButton,
+                BorderLayout.EAST);
 
         // Combine buttons and summary
-        JPanel bottomPanel = new JPanel(new BorderLayout(5, 5));
+        JPanel bottomPanel = new JPanel(
+                new BorderLayout(5, 5));
 
-        bottomPanel.add(buttonPanel, BorderLayout.NORTH);
-        bottomPanel.add(summaryPanel, BorderLayout.SOUTH);
+        bottomPanel.add(
+                buttonPanel,
+                BorderLayout.NORTH);
+
+        bottomPanel.add(
+                summaryPanel,
+                BorderLayout.SOUTH);
 
         panel.add(bottomPanel, BorderLayout.SOUTH);
 
@@ -258,24 +277,30 @@ public class POSPanel extends JPanel {
 
         productTableModel.setRowCount(0);
 
-        String keyword = searchField == null
-                ? ""
-                : searchField.getText().trim().toLowerCase();
+        String keyword = searchField.getText()
+                .trim()
+                .toLowerCase(Locale.ROOT);
 
         List<Product> products = productData.getAllProducts();
 
         for (Product product : products) {
 
-            boolean matches =
-                    product.getProductId().toLowerCase().contains(keyword)
-                    || product.getProductName().toLowerCase().contains(keyword);
+            boolean matches = product.getProductId()
+                    .toLowerCase(Locale.ROOT)
+                    .contains(keyword)
+                    ||
+                    product.getProductName()
+                            .toLowerCase(Locale.ROOT)
+                            .contains(keyword);
 
             if (matches) {
 
-                productTableModel.addRow(new Object[]{
+                productTableModel.addRow(new Object[] {
                         product.getProductId(),
                         product.getProductName(),
-                        String.format("₱%.2f", product.getPrice()),
+                        String.format(
+                                "₱%.2f",
+                                product.getPrice()),
                         product.getStockQuantity()
                 });
             }
@@ -295,27 +320,12 @@ public class POSPanel extends JPanel {
         try {
 
             int quantity = Integer.parseInt(
-                    quantityField.getText().trim()
-            );
-
-            if (quantity <= 0) {
-                showMessage("Quantity must be greater than zero.");
-                return;
-            }
+                    quantityField.getText().trim());
 
             String productId = productTableModel.getValueAt(
-                    selectedRow, 0
-            ).toString();
+                    selectedRow, 0).toString();
 
-            Product product = productData.findProductById(productId);
-
-            if (product == null) {
-                showMessage("Product could not be found.");
-                refreshProductTable();
-                return;
-            }
-
-            shoppingCart.addProduct(product, quantity);
+            cartLogic.addProduct(productId, quantity);
 
             refreshCartTable();
             quantityField.setText("1");
@@ -343,15 +353,13 @@ public class POSPanel extends JPanel {
         }
 
         String productId = cartTableModel.getValueAt(
-                selectedRow, 0
-        ).toString();
+                selectedRow, 0).toString();
 
         String input = JOptionPane.showInputDialog(
                 this,
                 "Enter new quantity:",
                 "Update Quantity",
-                JOptionPane.QUESTION_MESSAGE
-        );
+                JOptionPane.QUESTION_MESSAGE);
 
         if (input == null) {
             return;
@@ -361,7 +369,7 @@ public class POSPanel extends JPanel {
 
             int quantity = Integer.parseInt(input.trim());
 
-            shoppingCart.updateQuantity(productId, quantity);
+            cartLogic.updateQuantity(productId, quantity);
 
             refreshCartTable();
 
@@ -388,12 +396,11 @@ public class POSPanel extends JPanel {
         }
 
         String productId = cartTableModel.getValueAt(
-                selectedRow, 0
-        ).toString();
+                selectedRow, 0).toString();
 
         try {
 
-            shoppingCart.removeProduct(productId);
+            cartLogic.removeProduct(productId);
 
             refreshCartTable();
 
@@ -408,7 +415,7 @@ public class POSPanel extends JPanel {
     // Clear shopping cart with confirmation
     private void clearCart() {
 
-        if (shoppingCart.isEmpty()) {
+        if (cartLogic.isEmpty()) {
             showMessage("The shopping cart is already empty.");
             return;
         }
@@ -417,12 +424,11 @@ public class POSPanel extends JPanel {
                 this,
                 "Are you sure you want to clear the shopping cart?",
                 "Confirm Clear Cart",
-                JOptionPane.YES_NO_OPTION
-        );
+                JOptionPane.YES_NO_OPTION);
 
         if (choice == JOptionPane.YES_OPTION) {
 
-            shoppingCart.clearCart();
+            cartLogic.clearCart();
 
             refreshCartTable();
 
@@ -439,40 +445,42 @@ public class POSPanel extends JPanel {
 
             Product product = item.getProduct();
 
-            cartTableModel.addRow(new Object[]{
+            cartTableModel.addRow(new Object[] {
                     product.getProductId(),
                     product.getProductName(),
-                    String.format("₱%.2f", product.getPrice()),
+                    String.format(
+                            "₱%.2f",
+                            product.getPrice()),
                     item.getQuantity(),
-                    String.format("₱%.2f", item.getSubtotal())
+                    String.format(
+                            "₱%.2f",
+                            item.getSubtotal())
             });
         }
 
         subtotalLabel.setText(
                 String.format(
                         "Subtotal: ₱%,.2f",
-                        shoppingCart.calculateSubtotal()
-                )
-        );
+                        cartLogic.getSubtotal()));
 
         itemCountLabel.setText(
-                "Items: " + shoppingCart.getTotalQuantity()
-        );
+                "Items: " + cartLogic.getTotalQuantity());
     }
 
     // Prepare cart for checkout
     private void checkout() {
 
-        if (shoppingCart.isEmpty()) {
+        if (cartLogic.isEmpty()) {
             showMessage("Cannot proceed. Your cart is empty.");
             return;
         }
 
         if (checkoutHandler == null) {
+
             showMessage(
                     "Cart is ready, but the checkout module "
-                    + "has not been connected yet."
-            );
+                            + "has not been connected yet.");
+
             return;
         }
 
@@ -487,7 +495,6 @@ public class POSPanel extends JPanel {
                 this,
                 message,
                 "POS System",
-                JOptionPane.INFORMATION_MESSAGE
-        );
+                JOptionPane.INFORMATION_MESSAGE);
     }
 }

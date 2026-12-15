@@ -1,58 +1,40 @@
 
 package app;
 
-import gui.MainFrame;
 import javax.swing.SwingUtilities;
+
+import classes.ShoppingCart;
 import data.ProductData;
 import data.SalesData;
 import data.StockData;
-
-import classes.ShoppingCart;
-
+import gui.MainFrame;
 import utils.SampleData;
-
-import gui.panels.POSPanel;
-
-import javax.swing.*;
-import java.awt.*;
 
 public class Main {
 
     public static void main(String[] args) {
 
         SwingUtilities.invokeLater(() -> {
-                // Initialize shared data
-        ProductData productData = new ProductData();
-        SalesData salesData = new SalesData();
-        StockData stockData = new StockData();
 
-        // Initialize shared shopping cart
-        ShoppingCart shoppingCart = new ShoppingCart();
+            // Initialize shared data instances
+            ProductData productData = new ProductData();
+            SalesData salesData = new SalesData();
+            StockData stockData = new StockData();
 
-        // Load sample products
-        SampleData.initializeProducts(productData);
+            // Initialize shared shopping cart
+            ShoppingCart shoppingCart = new ShoppingCart();
 
-        // Create main application window
-        JFrame frame = new JFrame("DSL-POS System");
+            // Load sample products
+            SampleData.initializeProducts(productData);
 
-        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        frame.setSize(1200, 750);
-        frame.setLocationRelativeTo(null);
+            // Create the main application window
+            MainFrame mainFrame = new MainFrame(
+                    productData,
+                    shoppingCart
+            );
 
-        // Create POS panel using shared instances
-        POSPanel posPanel = new POSPanel(
-                productData,
-                shoppingCart
-        );
-
-        frame.add(posPanel);
-
-        frame.setVisible(true);
-
-            MainFrame mainFrame = new MainFrame();
+            // Display the application
             mainFrame.setVisible(true);
-
-            
         });
     }
 }
