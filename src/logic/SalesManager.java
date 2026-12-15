@@ -24,7 +24,7 @@ public class SalesManager {
         this.salesData = salesData;
     }
 
-    // Retrieve all completed sales, newest first
+
     public List<Sale> getCompletedSales() {
 
         List<Sale> completedSales = new ArrayList<>();
@@ -43,7 +43,6 @@ public class SalesManager {
         return completedSales;
     }
 
-    // Search for a completed sale by Sale ID
     public Sale searchSaleById(String saleId) {
 
         if (saleId == null || saleId.trim().isEmpty()) {
@@ -61,7 +60,6 @@ public class SalesManager {
         return sale;
     }
 
-    // Filter completed sales by date
     public List<Sale> getSalesByDate(LocalDate date) {
 
         List<Sale> filteredSales = new ArrayList<>();
@@ -84,13 +82,11 @@ public class SalesManager {
         return filteredSales;
     }
 
-    // Retrieve individual sale details
     public Sale getSaleDetails(String saleId) {
 
         return searchSaleById(saleId);
     }
 
-    // Sort transactions from newest to oldest
     private void sortByNewest(List<Sale> sales) {
 
         sales.sort(

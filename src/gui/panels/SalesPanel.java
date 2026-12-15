@@ -133,7 +133,6 @@ public class SalesPanel extends JPanel {
         return headerPanel;
     }
 
-    // Create the sales history table
     private JScrollPane createSalesTable() {
 
         String[] columns = {
@@ -164,7 +163,6 @@ public class SalesPanel extends JPanel {
         return new JScrollPane(salesTable);
     }
 
-    // Create the summary footer
     private JPanel createFooter() {
 
         JPanel footerPanel = new JPanel(new GridLayout(1, 2, 10, 5));
@@ -178,7 +176,6 @@ public class SalesPanel extends JPanel {
         return footerPanel;
     }
 
-    // Display all completed sales
     public void refreshSalesTable() {
 
         List<Sale> sales = salesManager.getCompletedSales();
@@ -190,7 +187,6 @@ public class SalesPanel extends JPanel {
         updateSummary(sales.size());
     }
 
-    // Search using Sale ID
     private void searchSale() {
 
         String saleId = searchField.getText().trim();
@@ -226,7 +222,6 @@ public class SalesPanel extends JPanel {
         updateSummary(1);
     }
 
-    // Filter transactions by selected date
     private void filterSalesByDate() {
 
         try {
@@ -266,13 +261,11 @@ public class SalesPanel extends JPanel {
         }
     }
 
-    // Clear the date filter and show all sales
     private void clearDateFilter() {
 
         refreshSalesTable();
     }
 
-    // Display a list of sales in the table
     private void displaySales(List<Sale> sales) {
 
         tableModel.setRowCount(0);
@@ -282,7 +275,6 @@ public class SalesPanel extends JPanel {
         }
     }
 
-    // Add an individual sale to the table
     private void addSaleRow(Sale sale) {
 
         tableModel.addRow(new Object[] {
@@ -295,7 +287,6 @@ public class SalesPanel extends JPanel {
         });
     }
 
-    // Update sales summary labels
     private void updateSummary(int displayedCount) {
 
         totalSalesLabel.setText(
@@ -308,7 +299,6 @@ public class SalesPanel extends JPanel {
         );
     }
 
-    // Open details for the selected transaction
     private void viewSelectedSaleDetails() {
 
         int selectedRow = salesTable.getSelectedRow();
@@ -347,7 +337,6 @@ public class SalesPanel extends JPanel {
         showSaleDetails(selectedSale);
     }
 
-    // Display transaction information and purchased products
     private void showSaleDetails(Sale sale) {
 
         JDialog dialog = new JDialog(
@@ -454,7 +443,6 @@ public class SalesPanel extends JPanel {
         dialog.setVisible(true);
     }
 
-    // Add a label and value to the transaction information panel
     private void addInformation(
             JPanel panel, String label, String value) {
 
@@ -462,7 +450,6 @@ public class SalesPanel extends JPanel {
         panel.add(new JLabel(value));
     }
 
-    // Format transaction date and time
     private String formatDate(LocalDateTime dateTime) {
 
         if (dateTime == null) {
