@@ -4,19 +4,18 @@ package logic;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
 
 import classes.Product;
 import classes.StockMovement;
 import data.ProductData;
 import data.StockData;
 
-public class InventoryManager {
+public class InventoryLogic {
 
     private final ProductData productData;
     private final StockData stockData;
 
-    public InventoryManager(
+    public InventoryLogic(
             ProductData productData,
             StockData stockData) {
 
@@ -115,7 +114,8 @@ public class InventoryManager {
 
 
         StockMovement movement = new StockMovement(
-                "MOV-" + UUID.randomUUID(),
+                "MOV-" + String.format("%03d",
+        stockData.getStockMovementCount() + 1),
                 product.getProductId(),
                 movementType,
                 quantity,
@@ -141,19 +141,21 @@ public class InventoryManager {
     }
 
 
-    public List<Product> getLowStockProducts() {
+public List<Product> getLowStockProducts() {
 
-        List<Product> lowStockProducts = new ArrayList<>();
+    List<Product> lowStockProducts = new ArrayList<>();
 
-        for (Product product : productData.getAllProducts()) {
+    for (Product product : productData.getAllProducts()) {
 
-            if (product.isLowStock()) {
-                lowStockProducts.add(product);
-            }
+        if (product.getStockQuantity() > 0
+                && product.isLowStock()) {
+
+            lowStockProducts.add(product);
         }
-
-        return lowStockProducts;
     }
+
+    return lowStockProducts;
+}
 
 
     public List<Product> getOutOfStockProducts() {

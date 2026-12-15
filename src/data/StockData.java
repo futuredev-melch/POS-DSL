@@ -58,6 +58,21 @@ public class StockData {
         return null;
     }
 
+    public boolean removeStockMovement(String movementId) {
+
+        if (movementId == null || movementId.trim().isEmpty()) {
+            return false;
+        }
+
+        StockMovement movement = findMovementById(movementId);
+
+        if (movement == null) {
+            return false;
+        }
+
+        return stockMovements.remove(movement);
+    }
+
     // Retrieve movements using product ID
     public List<StockMovement> getMovementsByProductId(String productId) {
 

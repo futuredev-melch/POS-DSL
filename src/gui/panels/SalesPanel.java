@@ -4,7 +4,6 @@ package gui.panels;
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
 import java.awt.GridLayout;
-import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -22,18 +21,17 @@ import javax.swing.JSpinner;
 import javax.swing.JTable;
 import javax.swing.JTextField;
 import javax.swing.SpinnerDateModel;
-import javax.swing.SwingConstants;
 import javax.swing.table.DefaultTableModel;
 
 import classes.Sale;
 import classes.SaleItem;
 import data.SalesData;
-import logic.SalesManager;
+import logic.SalesLogic;
 
 public class SalesPanel extends JPanel {
 
     private final SalesData salesData;
-    private final SalesManager salesManager;
+    private final SalesLogic salesManager;
 
     private JTextField searchField;
     private JSpinner dateSpinner;
@@ -47,7 +45,7 @@ public class SalesPanel extends JPanel {
     private final DateTimeFormatter dateFormatter =
             DateTimeFormatter.ofPattern("MMM dd, yyyy HH:mm:ss");
 
-    public SalesPanel(SalesData salesData, SalesManager salesManager) {
+    public SalesPanel(SalesData salesData, SalesLogic salesManager) {
 
         if (salesData == null || salesManager == null) {
             throw new IllegalArgumentException(

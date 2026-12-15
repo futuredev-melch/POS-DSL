@@ -467,6 +467,11 @@ public class POSPanel extends JPanel {
                 "Items: " + cartLogic.getTotalQuantity());
     }
 
+    public void refreshData() {
+    refreshProductTable();
+    refreshCartTable();
+}
+
     // Prepare cart for checkout
     private void checkout() {
 

@@ -16,24 +16,25 @@ public class Main {
 
         SwingUtilities.invokeLater(() -> {
 
-            // Initialize shared data instances
+            // Initialize shared data instances.
             ProductData productData = new ProductData();
             SalesData salesData = new SalesData();
             StockData stockData = new StockData();
 
-            // Initialize shared shopping cart
+            // Initialize shared shopping cart.
             ShoppingCart shoppingCart = new ShoppingCart();
 
-            // Load sample products
+            // Load sample products.
             SampleData.initializeProducts(productData);
 
-            // Create the main application window
+            // Create the main application window.
             MainFrame mainFrame = new MainFrame(
                     productData,
+                    salesData,
+                    stockData,
                     shoppingCart
             );
 
-            // Display the application
             mainFrame.setVisible(true);
         });
     }
