@@ -1,6 +1,7 @@
 
 package app;
 
+import gui.MainFrame;
 import javax.swing.SwingUtilities;
 
 public class Main {
