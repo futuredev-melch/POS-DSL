@@ -38,7 +38,6 @@ public class MainFrame extends JFrame {
 
         private void initializeComponents() {
 
-                // Application header
                 JPanel header = new JPanel(new BorderLayout());
                 header.setBackground(new Color(34, 87, 64));
                 header.setPreferredSize(new Dimension(1200, 65));
@@ -51,7 +50,6 @@ public class MainFrame extends JFrame {
 
                 header.add(title, BorderLayout.WEST);
 
-                // Application navigation
                 tabbedPane = new JTabbedPane();
 
                 tabbedPane.addTab(
@@ -66,7 +64,6 @@ public class MainFrame extends JFrame {
                                 "Inventory",
                                 createPlaceholder("Inventory Management"));
 
-                // Connect actual POS interface
                 ShoppingCartLogic cartLogic = new ShoppingCartLogic(
                                 productData,
                                 shoppingCart);
@@ -83,12 +80,10 @@ public class MainFrame extends JFrame {
                                 "Reports",
                                 createPlaceholder("Reports"));
 
-                // Add components to main window
                 add(header, BorderLayout.NORTH);
                 add(tabbedPane, BorderLayout.CENTER);
         }
 
-        // Temporary panels for unfinished modules
         private JPanel createPlaceholder(String moduleName) {
 
                 JPanel panel = new JPanel(new GridBagLayout());
