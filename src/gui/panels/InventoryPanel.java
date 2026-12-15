@@ -5,14 +5,13 @@ import classes.Product;
 import classes.StockMovement;
 import data.ProductData;
 import data.StockData;
-import logic.InventoryManager;
-
+import java.awt.*;
+import java.util.List;
 import javax.swing.*;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import javax.swing.table.DefaultTableModel;
-import java.awt.*;
-import java.util.List;
+import logic.InventoryManager;
 
 public class InventoryPanel extends JPanel {
 
@@ -206,7 +205,6 @@ public class InventoryPanel extends JPanel {
 
             @Override
             public void changedUpdate(DocumentEvent e) {
-                // Not needed for a normal JTextField.
             }
         });
 
@@ -216,7 +214,6 @@ public class InventoryPanel extends JPanel {
         return panel;
     }
 
-    // ================= STOCK ADJUSTMENT SECTION =================
 
     private JPanel createAdjustmentSection() {
 
@@ -261,7 +258,6 @@ public class InventoryPanel extends JPanel {
         return panel;
     }
 
-    // ================= MOVEMENT SECTION =================
 
     private JPanel createMovementSection() {
 
@@ -327,7 +323,6 @@ public class InventoryPanel extends JPanel {
         return panel;
     }
 
-    // ================= SEARCH INVENTORY =================
 
     private void searchInventory() {
 
@@ -379,11 +374,9 @@ public class InventoryPanel extends JPanel {
         }
     }
 
-    // ================= ADD / DEDUCT STOCK =================
 
     private void adjustStock(boolean add) {
 
-        // Require a selected inventory product
         int selectedRow = inventoryTable.getSelectedRow();
 
         if (selectedRow == -1) {
@@ -397,14 +390,12 @@ public class InventoryPanel extends JPanel {
             return;
         }
 
-        // Retrieve the selected product ID from the table
         String productId =
                 inventoryTable.getValueAt(selectedRow, 0).toString();
 
         String quantityText = quantityField.getText().trim();
         String remarks = remarksField.getText().trim();
 
-        // Validate required quantity
         if (quantityText.isEmpty()) {
 
             JOptionPane.showMessageDialog(
@@ -432,7 +423,6 @@ public class InventoryPanel extends JPanel {
             return;
         }
 
-        // Validate positive whole number
         if (quantity <= 0) {
 
             JOptionPane.showMessageDialog(
@@ -446,7 +436,6 @@ public class InventoryPanel extends JPanel {
 
         try {
 
-            // Delegate all stock changes to InventoryManager
             if (add) {
                 inventoryManager.addStock(
                         productId, quantity, remarks);
@@ -463,7 +452,6 @@ public class InventoryPanel extends JPanel {
                     "Success",
                     JOptionPane.INFORMATION_MESSAGE);
 
-            // Clear adjustment inputs and refresh the tables
             clearInputs();
 
         } catch (Exception e) {
@@ -476,7 +464,6 @@ public class InventoryPanel extends JPanel {
         }
     }
 
-    // ================= REFRESH TABLES =================
 
     public void refreshTables() {
 
@@ -538,7 +525,6 @@ public class InventoryPanel extends JPanel {
                 inventoryTableContainer, "EMPTY");
     }
 
-    // ================= MOVEMENT HISTORY =================
 
     private void refreshMovementTable() {
 
@@ -568,7 +554,6 @@ public class InventoryPanel extends JPanel {
         }
     }
 
-    // ================= SUMMARY =================
 
     private void refreshSummary() {
 
@@ -598,7 +583,6 @@ public class InventoryPanel extends JPanel {
                 "Out of Stock: " + outOfStock);
     }
 
-    // ================= CLEAR INPUTS =================
 
     private void clearInputs() {
 
