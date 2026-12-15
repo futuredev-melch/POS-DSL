@@ -3,10 +3,10 @@ package data;
 
 import java.util.ArrayList;
 import java.util.List;
-
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
-import models.Sale;
+import classes.Sale;
 
 public class SalesData {
 
@@ -23,6 +23,10 @@ public class SalesData {
             return false;
         }
 
+        if (!"COMPLETED".equalsIgnoreCase(sale.getTransactionStatus())) {
+            return false;
+        }
+
         if (findSaleById(sale.getSaleId()) != null) {
             return false;
         }
@@ -31,16 +35,20 @@ public class SalesData {
         return true;
     }
 
-    // Retrieve all sales
+    // Retrieve all recorded sales
     public List<Sale> getAllSales() {
         return new ArrayList<>(sales);
     }
 
     // Search sale using its ID
-    public Sale findSaleById(int saleId) {
+    public Sale findSaleById(String saleId) {
+
+        if (saleId == null || saleId.trim().isEmpty()) {
+            return null;
+        }
 
         for (Sale sale : sales) {
-            if (sale.getSaleId() == saleId) {
+            if (sale.getSaleId().equalsIgnoreCase(saleId.trim())) {
                 return sale;
             }
         }
@@ -58,7 +66,34 @@ public class SalesData {
         }
 
         for (Sale sale : sales) {
-            if (date.equals(sale.getSaleDate())) {
+
+            LocalDateTime transactionDate = sale.getTransactionDate();
+
+            if (transactionDate.toLocalDate().equals(date)) {
+                result.add(sale);
+            }
+        }
+
+        return result;
+    }
+
+    // Get sales within a date range
+    public List<Sale> getSalesByDateRange(
+            LocalDate startDate, LocalDate endDate) {
+
+        List<Sale> result = new ArrayList<>();
+
+        if (startDate == null || endDate == null
+                || startDate.isAfter(endDate)) {
+            return result;
+        }
+
+        for (Sale sale : sales) {
+
+            LocalDate saleDate = sale.getTransactionDate().toLocalDate();
+
+            if (!saleDate.isBefore(startDate)
+                    && !saleDate.isAfter(endDate)) {
                 result.add(sale);
             }
         }
@@ -69,5 +104,10 @@ public class SalesData {
     // Get total number of recorded sales
     public int getSalesCount() {
         return sales.size();
+    }
+
+    // Check if a sale exists
+    public boolean saleExists(String saleId) {
+        return findSaleById(saleId) != null;
     }
 }
